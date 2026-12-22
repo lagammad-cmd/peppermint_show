@@ -406,7 +406,7 @@ function el(tag, attrs, ...kids) {
         return r;
       } catch (e) { msg.className = "note err"; msg.textContent = friendly(e); clearTimeout(timer); timer = 0; return null; }
     }
-    function keepPolling() { if (timer) return; const tick = async () => { timer = 0; const r = await call("stats"); if (r) timer = setTimeout(tick, 3000); }; timer = setTimeout(tick, 3000); }
+    function keepPolling() { if (timer) return; const tick = async () => { timer = 0; if (document.hidden) { timer = setTimeout(tick, 5000); return; } const r = await call("stats"); if (r) timer = setTimeout(tick, 5000); }; timer = setTimeout(tick, 5000); }
     const play = async (scene, name) => { const r = await call("cue", { scene, lead: Number(lead.value) }); if (r) msg.textContent = "Sent: " + name + (Number(lead.value) ? " (in " + lead.value + " s)" : ""); };
     nextBtn.onclick = async () => { const r = await call("next", { lead: Number(lead.value) }); if (r) msg.textContent = "Sent: " + label(r.status.scene); };
     ["black", ...ORDER].forEach((s) => grid.appendChild(el("button", { type: "button", "data-s": s, text: label(s), onclick: () => play(s, label(s)) })));
